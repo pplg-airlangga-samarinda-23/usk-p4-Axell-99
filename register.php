@@ -8,7 +8,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $role = $_POST['role'];
 
     $sql = "INSERT INTO user (username, password, role) VALUES (?,?,?)";
-    $result = $conn->execute_query($sql,[$username, $password, $role]);
+    $result = $koneksi->execute_query($sql,[$username, $password, $role]);
 
     if ($result) {
         header('Location: index.php');

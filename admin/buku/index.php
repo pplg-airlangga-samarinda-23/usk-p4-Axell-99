@@ -2,7 +2,7 @@
 include __DIR__.'/../../koneksi.php';
 
 $sql = "SELECT * FROM buku";
-$books = $conn -> query($sql)->fetch_all(MYSQLI_ASSOC);
+$books = $koneksi -> query($sql)->fetch_all(MYSQLI_ASSOC);
 ?>
 
 <!DOCTYPE html>

@@ -11,8 +11,8 @@
 
     <nav>
         <ul>
-            <li>pemminjaman</li>
-            <li>pengembalian</li>
+            <li><a href="peminjaman.php">pemminjaman</a></li>
+            <li><a href="pengembalian.php">pengembalian</a></li>
         </ul>
     </nav>
     <button><a href="/../perpustakaan-f2/usk-p4-Axell-99/index.php">keluar</a></button>

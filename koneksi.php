@@ -1,12 +1,18 @@
 <?php
-$host = 'localhost';
-$username = 'root';
-$password = '';
-$database = 'usk-f2';
+// Konfigurasi database
+$host = "localhost";
+$user = "root";
+$pass = "";
+$db = "usk-f2";  // Sesuaikan dengan nama database kamu
 
-$conn = mysqli_connect($host, $username, $password, $database);
+// Membuat koneksiq
+$koneksi = mysqli_connect($host, $user, $pass, $db);
 
-if (!$conn) {
-    die("Koneksi gagal: " . mysqli_connect_error());
+// Cek koneksi
+if (!$koneksi) {
+    die("Koneksi database gagal: " . mysqli_connect_error());
 }
+
+// Set charset ke utf8 untuk mendukung karakter Indonesia
+mysqli_set_charset($koneksi, "utf8");
 ?>

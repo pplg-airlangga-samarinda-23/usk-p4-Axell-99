@@ -2,7 +2,7 @@
 session_start(); 
 include 'koneksi.php';
 
-if (!isset($conn) || !$conn) {
+if (!isset($koneksi) || !$koneksi) {
     die("Error: Koneksi database tidak tersedia!");
 }
 
@@ -16,14 +16,14 @@ if (isset($_SESSION['login']) && $_SESSION['login'] === true) {
 }
 $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $username = mysqli_real_escape_string($conn, trim($_POST['username']));
+    $username = mysqli_real_escape_string($koneksi, trim($_POST['username']));
     $password = trim($_POST['password']);
     
     if (empty($username) || empty($password)) {
         $error = 'Username dan password harus diisi!';
     } else {
         $query = "SELECT * FROM user WHERE username = '$username' LIMIT 1";
-        $result = mysqli_query($conn, $query);
+        $result = mysqli_query($koneksi, $query);
         
         if ($result && mysqli_num_rows($result) === 1) {
             $user = mysqli_fetch_assoc($result);
