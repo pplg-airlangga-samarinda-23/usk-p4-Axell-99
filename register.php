@@ -39,9 +39,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <input type="text" name="password" id="password">
         </div>
         <div class="form-item">
-            <label for="role">Role:</label>
-            <input type="text" name="role" id="role">
-        </div>
+    <label for="role">Role:</label>
+    <select name="role" id="role">
+        <option value="">-- Pilih Role --</option>
+        <option value="admin">Admin</option>
+        <option value="siswa">Siswa</option>
+    </select>
+</div>
         <button type="submit">Tambah</button>
     </form>
 </body>

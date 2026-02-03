@@ -30,47 +30,22 @@ if(!empty($search)) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Data Buku</title>
-    <style>
-        .peminjam-list {
-            font-size: 12px;
-            color: #666;
-            margin-top: 5px;
-        }
-        .modal {
-            display: none;
-            position: fixed;
-            z-index: 1;
-            left: 0;
-            top: 0;
-            width: 100%;
-            height: 100%;
-            background-color: rgba(0,0,0,0.4);
-        }
-        .modal-content {
-            background-color: #fefefe;
-            margin: 10% auto;
-            padding: 20px;
-            border: 1px solid #888;
-            width: 50%;
-        }
-        .close {
-            color: #aaa;
-            float: right;
-            font-size: 28px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-        .close:hover {
-            color: black;
-        }
-    </style>
 </head>
 <body>
     <h1>Data Buku</h1>
     
+    <!-- Pesan Sukses/Error -->
+    <?php if(isset($_GET['message'])): ?>
+        <p><strong>Sukses:</strong> <?= htmlspecialchars($_GET['message']) ?></p>
+    <?php endif; ?>
+    
+    <?php if(isset($_GET['error'])): ?>
+        <p><strong>Error:</strong> <?= htmlspecialchars($_GET['error']) ?></p>
+    <?php endif; ?>
+    
     <!-- Form Search -->
-    <form method="GET" style="margin-bottom: 20px;">
-        <input type="text" name="search" placeholder="Cari judul atau pengarang..." value="<?php echo htmlspecialchars($search); ?>" style="padding: 5px; width: 300px;">
+    <form method="GET">
+        <input type="text" name="search" placeholder="Cari judul atau pengarang..." value="<?php echo htmlspecialchars($search); ?>">
         <input type="submit" value="Cari">
         <?php if(!empty($search)) { ?>
             <a href="index.php">Reset</a>
@@ -81,7 +56,9 @@ if(!empty($search)) {
         <p><em>Hasil pencarian untuk: "<?php echo htmlspecialchars($search); ?>"</em></p>
     <?php } ?>
     
+    <br>
     <a href="create.php">Tambah Buku</a>
+    <br><br>
     
     <table border="1" cellpadding="10">
         <thead>
@@ -128,17 +105,15 @@ if(!empty($search)) {
                     <td><?= htmlspecialchars($book['stok']) ?></td>
                     <td><?= $jumlah_dipinjam ?></td>
                     <td>
-                        <?php if($jumlah_dipinjam > 0): ?>
-                            <a href="#" onclick="showModal('modal<?= $book['id'] ?>'); return false;">
-                                Lihat (<?= $jumlah_dipinjam ?> peminjam)
-                            </a>
+                        <?php if($jumlah_dipinjam > 0) : ?>
+                            <button onclick="showModal('modal<?= $book['id'] ?>')">Lihat (<?= $jumlah_dipinjam ?> peminjam)</button>
                             
                             <!-- Modal untuk detail peminjam -->
-                            <div id="modal<?= $book['id'] ?>" class="modal">
-                                <div class="modal-content">
-                                    <span class="close" onclick="closeModal('modal<?= $book['id'] ?>')">&times;</span>
+                            <div id="modal<?= $book['id'] ?>" style="display:none; position:fixed; z-index:1; left:0; top:0; width:100%; height:100%; background-color:rgba(0,0,0,0.4);">
+                                <div style="background-color:#fff; margin:5% auto; padding:20px; border:1px solid #888; width:80%;">
+                                    <span onclick="closeModal('modal<?= $book['id'] ?>')" style="float:right; cursor:pointer; font-size:28px;">&times;</span>
                                     <h2>Daftar Peminjam: <?= htmlspecialchars($book['judul']) ?></h2>
-                                    <table border="1" cellpadding="5" style="width: 100%;">
+                                    <table border="1" cellpadding="5" width="100%">
                                         <thead>
                                             <tr>
                                                 <th>No</th>
@@ -147,6 +122,7 @@ if(!empty($search)) {
                                                 <th>Tgl Pinjam</th>
                                                 <th>Tgl Kembali</th>
                                                 <th>Status</th>
+                                                <th>Aksi</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -181,6 +157,21 @@ if(!empty($search)) {
                                                 <td><?= date('d-m-Y', strtotime($peminjam['tgl_pinjam'])) ?></td>
                                                 <td><?= date('d-m-Y', strtotime($peminjam['tgl_kembali'])) ?></td>
                                                 <td><?= $status ?></td>
+                                                <td>
+                                                    <a href="kembalikan.php?id=<?= $peminjam['id'] ?>&id_buku=<?= $book['id'] ?>" 
+                                                       onclick="return confirm('Yakin ingin mengembalikan buku ini?')">
+                                                        Kembalikan
+                                                    </a>
+                                                    |
+                                                    <a href="edit_peminjaman.php?id=<?= $peminjam['id'] ?>">
+                                                        Edit
+                                                    </a>
+                                                    |
+                                                    <a href="delete_peminjaman.php?id=<?= $peminjam['id'] ?>&id_buku=<?= $book['id'] ?>" 
+                                                       onclick="return confirm('Yakin ingin menghapus data peminjaman ini?')">
+                                                        Hapus
+                                                    </a>
+                                                </td>
                                             </tr>
                                             <?php endforeach; ?>
                                         </tbody>
@@ -188,11 +179,12 @@ if(!empty($search)) {
                                 </div>
                             </div>
                         <?php else: ?>
-                            <span style="color: #999;">-</span>
+                            -
                         <?php endif; ?>
                     </td>
                     <td>
                         <a href="edit.php?id=<?= $book['id'] ?>">Edit</a>
+                        |
                         <a href="delete.php?id=<?= $book['id'] ?>" onclick="return confirm('Yakin ingin menghapus buku ini?')">Hapus</a>
                     </td>
                 </tr>
@@ -221,9 +213,8 @@ if(!empty($search)) {
             document.getElementById(modalId).style.display = "none";
         }
         
-        // Close modal when clicking outside
         window.onclick = function(event) {
-            var modals = document.getElementsByClassName('modal');
+            var modals = document.querySelectorAll('[id^="modal"]');
             for (var i = 0; i < modals.length; i++) {
                 if (event.target == modals[i]) {
                     modals[i].style.display = "none";
